@@ -40,7 +40,7 @@ body {
 
 .table-container {
   flex: 1;
-  overflow: auto;
+  overflow: hidden;
 }
 
 .table-container .ant-table {
@@ -76,6 +76,7 @@ body {
 .table-container .ant-table-body {
   flex: 1;
   overflow-y: auto !important;
+  overflow-x: auto !important;
 }
 
 .table-container .ant-table-footer {
@@ -89,4 +90,13 @@ body {
   padding: 16px 0;
   margin: 0;
   border-top: 1px solid #f0f0f0;
+  z-index: 10;
+}
+
+.ant-popconfirm {
+  z-index: 1000;
+}
+
+.ant-modal-body {
+  overflow: auto;
 }

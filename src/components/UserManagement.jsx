@@ -346,7 +346,6 @@ const UserManagement = () => {
       title: '操作',
       key: 'action',
       width: 150,
-      fixed: 'right',
       render: (_, record) => (
         <Space size="small">
           <Button
@@ -364,6 +363,7 @@ const UserManagement = () => {
             okText="确认"
             cancelText="取消"
             okButtonProps={{ danger: true }}
+            placement="top"
           >
             <Button
               type="link"
@@ -456,7 +456,7 @@ const UserManagement = () => {
               pageSizeOptions: ['5', '10', '20', '50']
             }}
             onChange={handleTableChange}
-            scroll={{ x: 1100 }}
+            scroll={{ x: 1100, y: 'calc(100% - 60px)' }}
           />
         </div>
       </Card>
@@ -470,6 +470,7 @@ const UserManagement = () => {
         cancelText="取消"
         width={600}
         destroyOnClose
+        bodyStyle={{ maxHeight: '70vh', overflow: 'auto' }}
       >
         <Form
           form={form}
