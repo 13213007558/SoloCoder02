@@ -13,5 +13,80 @@ body {
 
 #root {
   width: 100%;
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.user-management {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.user-management-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.user-management-card .ant-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 24px;
+}
+
+.table-container {
+  flex: 1;
+  overflow: auto;
+}
+
+.table-container .ant-table {
+  max-height: 100%;
+}
+
+.table-container .ant-table-wrapper {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.table-container .ant-spin-nested-loading {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.table-container .ant-spin-nested-loading > div > .ant-spin {
+  max-height: none;
+}
+
+.table-container .ant-table-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.table-container .ant-table-header {
+  flex-shrink: 0;
+}
+
+.table-container .ant-table-body {
+  flex: 1;
+  overflow-y: auto !important;
+}
+
+.table-container .ant-table-footer {
+  flex-shrink: 0;
+}
+
+.table-container .ant-pagination {
+  position: sticky;
+  bottom: 0;
+  background: #fff;
+  padding: 16px 0;
+  margin: 0;
+  border-top: 1px solid #f0f0f0;
 }

@@ -37,7 +37,7 @@ const initialUsers = [
 
 const UserManagement = () => {
   const [form] = Form.useForm()
-  
+
   const [users, setUsers] = useState([])
   const [loading, setLoading] = useState(false)
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -161,7 +161,16 @@ const UserManagement = () => {
 
   const handleEdit = (record) => {
     setEditingUser(record)
-    form.setFieldsValue(record)
+    form.setFieldsValue({
+      username: record.username,
+      name: record.name,
+      email: record.email,
+      phone: record.phone,
+      role: record.role,
+      status: record.status,
+      password: '',
+      confirmPassword: ''
+    })
     setIsModalOpen(true)
   }
 
@@ -169,7 +178,7 @@ const UserManagement = () => {
     const newUsers = users.filter(user => user.id !== id)
     setUsers(newUsers)
     message.success('删除成功')
-    
+
     const { total } = getPaginatedUsers()
     const maxPage = Math.ceil(total / pagination.pageSize) || 1
     setPagination(prev => ({
@@ -179,21 +188,74 @@ const UserManagement = () => {
     }))
   }
 
+  const validateUsernameUnique = (username, excludeId = null) => {
+    const existing = users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.id !== excludeId)
+    return !existing
+  }
+
   const handleModalOk = () => {
     form.validateFields()
       .then(values => {
+        if (!validateUsernameUnique(values.username, editingUser?.id)) {
+          form.setFields([
+            {
+              name: 'username',
+              errors: ['该用户名已被使用']
+            }
+          ])
+          return
+        }
+
         if (editingUser) {
-          const newUsers = users.map(user => 
-            user.id === editingUser.id 
-              ? { ...user, ...values, updateTime: new Date().toLocaleString('zh-CN') }
+          const updateData = {
+            name: values.name,
+            email: values.email,
+            phone: values.phone,
+            role: values.role,
+            status: values.status,
+            updateTime: new Date().toLocaleString('zh-CN')
+          }
+
+          if (values.password) {
+            if (values.password.length < 6) {
+              form.setFields([
+                {
+                  name: 'password',
+                  errors: ['密码至少6个字符']
+                }
+              ])
+              return
+            }
+            updateData.password = values.password
+          }
+
+          const newUsers = users.map(user =>
+            user.id === editingUser.id
+              ? { ...user, ...updateData }
               : user
           )
           setUsers(newUsers)
           message.success('更新成功')
         } else {
+          if (values.password !== values.confirmPassword) {
+            form.setFields([
+              {
+                name: 'confirmPassword',
+                errors: ['两次输入的密码不一致']
+              }
+            ])
+            return
+          }
+
           const newUser = {
             id: generateId(),
-            ...values,
+            username: values.username,
+            password: values.password,
+            name: values.name,
+            email: values.email,
+            phone: values.phone,
+            role: values.role,
+            status: values.status,
             createTime: new Date().toLocaleString('zh-CN')
           }
           setUsers([newUser, ...users])
@@ -287,9 +349,9 @@ const UserManagement = () => {
       fixed: 'right',
       render: (_, record) => (
         <Space size="small">
-          <Button 
-            type="link" 
-            size="small" 
+          <Button
+            type="link"
+            size="small"
             icon={<EditOutlined />}
             onClick={() => handleEdit(record)}
           >
@@ -303,9 +365,9 @@ const UserManagement = () => {
             cancelText="取消"
             okButtonProps={{ danger: true }}
           >
-            <Button 
-              type="link" 
-              size="small" 
+            <Button
+              type="link"
+              size="small"
               danger
               icon={<DeleteOutlined />}
             >
@@ -323,11 +385,11 @@ const UserManagement = () => {
   }
 
   return (
-    <div>
-      <Card 
-        title="用户管理" 
+    <div className="user-management">
+      <Card
+        title="用户管理"
         bordered={false}
-        style={{ marginBottom: 16 }}
+        className="user-management-card"
       >
         <Space style={{ marginBottom: 16 }} wrap>
           <Input
@@ -378,23 +440,25 @@ const UserManagement = () => {
           )}
         </div>
 
-        <Table
-          rowKey="id"
-          columns={columns}
-          dataSource={paginatedData}
-          loading={loading}
-          rowSelection={rowSelection}
-          pagination={{
-            ...pagination,
-            total,
-            showSizeChanger: true,
-            showQuickJumper: true,
-            showTotal: (total) => `共 ${total} 条数据`,
-            pageSizeOptions: ['5', '10', '20', '50']
-          }}
-          onChange={handleTableChange}
-          scroll={{ x: 1100 }}
-        />
+        <div className="table-container">
+          <Table
+            rowKey="id"
+            columns={columns}
+            dataSource={paginatedData}
+            loading={loading}
+            rowSelection={rowSelection}
+            pagination={{
+              ...pagination,
+              total,
+              showSizeChanger: true,
+              showQuickJumper: true,
+              showTotal: (total) => `共 ${total} 条数据`,
+              pageSizeOptions: ['5', '10', '20', '50']
+            }}
+            onChange={handleTableChange}
+            scroll={{ x: 1100 }}
+          />
+        </div>
       </Card>
 
       <Modal
@@ -405,6 +469,7 @@ const UserManagement = () => {
         okText="确认"
         cancelText="取消"
         width={600}
+        destroyOnClose
       >
         <Form
           form={form}
@@ -424,21 +489,83 @@ const UserManagement = () => {
               { pattern: /^[a-zA-Z0-9_]+$/, message: '用户名只能包含字母、数字和下划线' }
             ]}
           >
-            <Input placeholder="请输入用户名" disabled={!!editingUser} />
+            <Input placeholder="请输入用户名" />
           </Form.Item>
 
-          {!editingUser && (
-            <Form.Item
-              name="password"
-              label="密码"
-              rules={[
-                { required: true, message: '请输入密码' },
-                { min: 6, message: '密码至少6个字符' },
-                { max: 20, message: '密码最多20个字符' }
-              ]}
-            >
-              <Input.Password placeholder="请输入密码" />
-            </Form.Item>
+          {editingUser ? (
+            <div style={{ marginBottom: 24, padding: '16px', background: '#f5f5f5', borderRadius: 6 }}>
+              <div style={{ marginBottom: 12, color: '#666', fontSize: 13 }}>
+                密码修改（可选）：如果不修改密码，请留空
+              </div>
+              <Form.Item
+                name="password"
+                label="新密码"
+                style={{ marginBottom: 8 }}
+                rules={[
+                  { min: 6, message: '密码至少6个字符' },
+                  { max: 20, message: '密码最多20个字符' }
+                ]}
+              >
+                <Input.Password placeholder="请输入新密码（留空则不修改）" />
+              </Form.Item>
+              <Form.Item
+                name="confirmPassword"
+                label="确认新密码"
+                dependencies={['password']}
+                rules={[
+                  ({ getFieldValue }) => ({
+                    validator(_, value) {
+                      const password = getFieldValue('password')
+                      if (!password) {
+                        return Promise.resolve()
+                      }
+                      if (!value) {
+                        return Promise.reject('请确认密码')
+                      }
+                      if (value !== password) {
+                        return Promise.reject('两次输入的密码不一致')
+                      }
+                      return Promise.resolve()
+                    },
+                  }),
+                ]}
+              >
+                <Input.Password placeholder="请再次输入新密码" />
+              </Form.Item>
+            </div>
+          ) : (
+            <>
+              <Form.Item
+                name="password"
+                label="密码"
+                rules={[
+                  { required: true, message: '请输入密码' },
+                  { min: 6, message: '密码至少6个字符' },
+                  { max: 20, message: '密码最多20个字符' }
+                ]}
+              >
+                <Input.Password placeholder="请输入密码" />
+              </Form.Item>
+
+              <Form.Item
+                name="confirmPassword"
+                label="确认密码"
+                dependencies={['password']}
+                rules={[
+                  { required: true, message: '请确认密码' },
+                  ({ getFieldValue }) => ({
+                    validator(_, value) {
+                      if (!value || getFieldValue('password') === value) {
+                        return Promise.resolve()
+                      }
+                      return Promise.reject('两次输入的密码不一致')
+                    },
+                  }),
+                ]}
+              >
+                <Input.Password placeholder="请再次输入密码" />
+              </Form.Item>
+            </>
           )}
 
           <Form.Item

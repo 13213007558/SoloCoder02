@@ -7,23 +7,23 @@ const { Header, Content, Sider } = Layout
 
 const App = () => {
   return (
-    <Layout style={{ minHeight: '100vh' }}>
-      <Header style={{ 
-        display: 'flex', 
+    <Layout style={{ height: '100vh' }}>
+      <Header style={{
+        display: 'flex',
         alignItems: 'center',
         background: 'linear-gradient(135deg, #1890ff 0%, #096dd9 100%)'
       }}>
-        <div style={{ 
-          color: '#fff', 
-          fontSize: '20px', 
+        <div style={{
+          color: '#fff',
+          fontSize: '20px',
           fontWeight: 'bold',
           marginRight: '24px'
         }}>
           后台管理系统
         </div>
       </Header>
-      <Layout>
-        <Sider width={200} style={{ background: '#fff' }}>
+      <Layout style={{ height: 'calc(100vh - 64px)' }}>
+        <Sider width={200} style={{ background: '#fff', height: '100%' }}>
           <Menu
             mode="inline"
             defaultSelectedKeys={['1']}
@@ -35,19 +35,21 @@ const App = () => {
             </Menu.Item>
           </Menu>
         </Sider>
-        <Layout style={{ padding: '24px' }}>
-          <Content
-            style={{
-              background: '#fff',
-              padding: 24,
-              margin: 0,
-              minHeight: 280,
-              borderRadius: 8,
-            }}
-          >
+        <Content style={{
+          padding: '24px',
+          height: '100%',
+          overflow: 'hidden'
+        }}>
+          <div style={{
+            background: '#fff',
+            padding: 24,
+            height: '100%',
+            borderRadius: 8,
+            overflow: 'hidden'
+          }}>
             <UserManagement />
-          </Content>
-        </Layout>
+          </div>
+        </Content>
       </Layout>
     </Layout>
   )
